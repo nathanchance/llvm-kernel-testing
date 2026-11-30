@@ -81,7 +81,7 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
         # The Android drivers are not modular in upstream
         configs.extend(
             f"CONFIG_{android_cfg}=y"
-            for android_cfg in ('ANDROID_BINDER_IPC', 'ASHMEM')
+            for android_cfg in ('ANDROID_BINDER_IPC', 'ANDROID_BINDER_IPC_RUST', 'ASHMEM')
             if lst.is_config_modular(config, android_cfg)
         )
 
