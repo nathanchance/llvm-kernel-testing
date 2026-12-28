@@ -17,7 +17,7 @@ KNOWN_SUBSYS_WERROR_CONFIGS = ('DRM_WERROR',)
 # These are the minimum versions of Linux and LLVM that can be used with this
 # test framework due to assumptions made throughout the framework with regards
 # to present commits and make variables.
-MINIMUM_SUPPORTED_LINUX_VERSION = LinuxVersion(5, 15, 0)
+MINIMUM_SUPPORTED_LINUX_VERSION = LinuxVersion(6, 1, 0)
 MINIMUM_SUPPORTED_LLVM_VERSION = ClangVersion(15, 0, 0)
 
 
