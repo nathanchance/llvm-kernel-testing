@@ -51,8 +51,11 @@ for distro in $distros
             set pkgbase linux-base
 
             for arch in $deb_arches
-                set package_version_signed 7.4-rc6
+                set package_version_signed 7.4
                 if string match -qr -- -rc $package_version_signed
+                    set kernel_version_signed (string replace - '~' $package_version_signed)-1~exp1
+                    set package_version_signed (string split -f 1 - $package_version_signed)
+                else if test "$package_version_signed" = 7.4
                     set kernel_version_signed (string replace - '~' $package_version_signed)-1~exp1
                     set package_version_signed (string split -f 1 - $package_version_signed)
                 else
