@@ -10,12 +10,6 @@ from ..utils import CONFIGS
 KERNEL_ARCH = 'powerpc'
 CLANG_TARGET = 'powerpc64le-linux-gnu'
 
-# https://github.com/ClangBuiltLinux/linux/issues/1418
-# powerpc/32: Remove remaining .stabs annotations
-# v5.17-rc2-28-g12318163737c (Mon Feb 7 21:03:10 2022 +1100)
-# https://git.kernel.org/linus/12318163737cd8808d13faa6e2393774191a6182
-MIN_IAS_LNX_VER = LinuxVersion(5, 18, 0)
-
 
 def ppc64_be_defaults_to_elfv2(lst: LinuxSourceTree) -> bool:
     # If CONFIG_PPC64_BIG_ENDIAN_ELF_ABI_V2 does not exist in the current tree,
@@ -57,15 +51,10 @@ class PowerPC32Matrix(ArchMatrix):
 
         if 'def' in self.targets:
             kconfig_text = self.lst.read_text('arch/powerpc/platforms/Kconfig.cputype')
-            has_44x_hack = (
-                '"440 (44x family)"\n\tdepends on 44x\n\tdepends on !CC_IS_CLANG' in kconfig_text
-            )
 
-            # powerpc/44x: Fix build failure with GCC 12 (unrecognized opcode: `wrteei')
-            # v5.19-rc2-164-g2255411d1d0f (Wed Jul 27 21:36:06 2022 +1000)
-            # https://git.kernel.org/linus/2255411d1d0f0661d1e5acd5f6edf4e6652a345a
             cbl_1814 = (
-                '2255411d1d0f0661d1e5acd5f6edf4e6652a345a' in self.lst.commits and not has_44x_hack
+                '"440 (44x family)"\n\tdepends on 44x\n\tdepends on !CC_IS_CLANG'
+                not in kconfig_text
             )
 
             ppc44x_job = TestJob(
@@ -76,7 +65,7 @@ class PowerPC32Matrix(ArchMatrix):
                 self.env_info.clang.version < (cbl_1679_fixed_ver := ClangVersion(16, 0, 0))
                 and cbl_1814
             ):
-                ppc44x_job.skip_build_reason = f"LLVM version ('{self.env_info.clang.version}') < {cbl_1679_fixed_ver} with 2255411d1d0f0 (from {LinuxVersion(6, 0, 0)}) present (https://github.com/ClangBuiltLinux/linux/issues/1679)"
+                ppc44x_job.skip_build_reason = f"LLVM version ('{self.env_info.clang.version}') < {cbl_1679_fixed_ver} (https://github.com/ClangBuiltLinux/linux/issues/1679)"
             if self.only_boot_testing:
                 ppc44x_job.make_targets.append('uImage')
             else:
@@ -96,11 +85,6 @@ class PowerPC32Matrix(ArchMatrix):
             )
             if self.only_boot_testing:
                 ppc32_mac_job.make_targets.append('vmlinux')
-            # lib/xor: make xor prototypes more friendly to compiler vectorization
-            # v5.17-rc1-61-g297565aa22cf (Fri Feb 11 20:39:39 2022 +1100)
-            # https://git.kernel.org/linus/297565aa22cfa80ab0f88c3569693aea0b6afb6d
-            if '297565aa22cfa80ab0f88c3569693aea0b6afb6d' not in self.lst.commits:
-                ppc32_mac_job.skip_build_reason = f"Linux ('{self.lst.version}') missing 297565aa22cfa from {LinuxVersion(5, 18, 0)} (https://github.com/ClangBuiltLinux/linux/issues/563)"
             # powerpc/pmac32: enable serial options by default in defconfig
             # v6.5-rc3-36-g0b5e06e9cb15 (Mon Aug 14 21:54:04 2023 +1000)
             # https://git.kernel.org/linus/0b5e06e9cb156e7e97bfb4e1ebf6acd62497eaf5
@@ -188,8 +172,6 @@ class PowerPC64Matrix(ArchMatrix):
                 # https://github.com/ClangBuiltLinux/linux/issues/1601
                 job.make_vars['CROSS_COMPILE'] = cross_compile
 
-                if self.lst.version < MIN_IAS_LNX_VER:
-                    job.make_vars['LLVM_IAS'] = '0'
                 if not elfv2_on_by_default:
                     job.make_vars |= {
                         'LD': f"{cross_compile}ld",
@@ -234,17 +216,12 @@ class PowerPC64LEMatrix(ArchMatrix):
                 ('opensuse', 'ppc64le'),
             ]
             for distro, config_name in configs:
-                skip_build_reason = ''
-                if distro in {'fedora', 'opensuse'} and self.lst.version < (5, 17, 0):
-                    # Drop OpenSUSE's PowerPC configuration from 5.15
-                    skip_build_reason = 'unsupported increase in number of CPUs (https://github.com/ClangBuiltLinux/continuous-integration2/pull/775)'
                 jobs.append(
                     TestJob(
                         arch=KERNEL_ARCH,
                         boot_utils_arch='ppc64le',
                         bootable=True,
                         configs=[Path(CONFIGS, distro, f"{config_name}.config")],
-                        skip_build_reason=skip_build_reason,
                     )
                 )
 
@@ -257,8 +234,5 @@ class PowerPC64LEMatrix(ArchMatrix):
             for job in jobs:
                 # https://github.com/ClangBuiltLinux/linux/issues/1601
                 job.make_vars['CROSS_COMPILE'] = cross_compile
-
-                if self.lst.version < MIN_IAS_LNX_VER:
-                    job.make_vars['LLVM_IAS'] = '0'
 
         return jobs

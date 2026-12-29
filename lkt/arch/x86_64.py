@@ -4,7 +4,7 @@ from ..core.env import EnvInfo
 from ..core.job import TestJob
 from ..core.matrix import ArchMatrix
 from ..core.source import LinuxSourceTree
-from ..core.version import ClangVersion, LinuxVersion
+from ..core.version import ClangVersion
 from ..utils import CONFIGS
 
 KERNEL_ARCH = 'x86_64'
@@ -35,13 +35,8 @@ class X8664Matrix(ArchMatrix):
             TestJob(arch=KERNEL_ARCH, configs=['defconfig']),
             TestJob(arch=KERNEL_ARCH, configs=['defconfig', 'CONFIG_LTO_CLANG_THIN=y']),
         ]
-        # cfi: Switch to -fsanitize=kcfi
-        # v6.0-rc4-5-g89245600941e (Mon Sep 26 10:13:13 2022 -0700)
-        # https://git.kernel.org/linus/89245600941e4e0f87d77f60ee269b5e61ef4e49
         if self.env_info.clang.version < MIN_LLVM_VER_CFI:
             cfi_skip_reason = f"LLVM version ('{self.env_info.clang.version}') < {MIN_LLVM_VER_CFI}"
-        elif '89245600941e4e0f87d77f60ee269b5e61ef4e49' not in self.lst.commits:
-            cfi_skip_reason = f"Linux version ('{self.lst.version}') < {LinuxVersion(6, 1, 0)}"
         else:
             cfi_skip_reason = ''
         cfi_y_config = self.lst.get_cfi_y_config()
@@ -59,7 +54,7 @@ class X8664Matrix(ArchMatrix):
             ),
         ]
 
-        if self.lst.path_exists('kernel/configs/hardening.config'):
+        if self.lst.path_exists('kernel/configs/hardening.config'):  # 6.7
             jobs.append(TestJob(arch=KERNEL_ARCH, configs=['defconfig', 'hardening.config']))
 
         for job in jobs:

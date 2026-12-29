@@ -65,10 +65,10 @@ class Arm64Matrix(ArchMatrix):
             TestJob(arch=KERNEL_ARCH, configs=['defconfig', 'CONFIG_LTO_CLANG_THIN=y']),
         ]
 
-        if self.lst.path_exists('arch/arm64/configs/virt.config'):
+        if self.lst.path_exists('arch/arm64/configs/virt.config'):  # 6.3
             jobs.append(TestJob(arch=KERNEL_ARCH, configs=['virtconfig']))
 
-        if self.lst.path_exists('kernel/configs/hardening.config'):
+        if self.lst.path_exists('kernel/configs/hardening.config'):  # 6.7
             jobs.append(TestJob(arch=KERNEL_ARCH, configs=['defconfig', 'hardening.config']))
 
         if can_build_arm64_big_endian(self.lst):
@@ -82,18 +82,11 @@ class Arm64Matrix(ArchMatrix):
 
         if self.lst.arch_supports_kcfi(KERNEL_ARCH):
             cfi_y_config = self.lst.get_cfi_y_config()
-            # cfi: Switch to -fsanitize=kcfi
-            # v6.0-rc4-5-g89245600941e (Mon Sep 26 10:13:13 2022 -0700)
-            # https://git.kernel.org/linus/89245600941e4e0f87d77f60ee269b5e61ef4e49
-            if '89245600941e4e0f87d77f60ee269b5e61ef4e49' in self.lst.commits:
-                jobs.append(
-                    TestJob(
-                        arch=KERNEL_ARCH,
-                        configs=['defconfig', cfi_y_config, 'CONFIG_SHADOW_CALL_STACK=y'],
-                    )
-                )
-
-            jobs.append(
+            jobs += [
+                TestJob(
+                    arch=KERNEL_ARCH,
+                    configs=['defconfig', cfi_y_config, 'CONFIG_SHADOW_CALL_STACK=y'],
+                ),
                 TestJob(
                     arch=KERNEL_ARCH,
                     configs=[
@@ -102,8 +95,9 @@ class Arm64Matrix(ArchMatrix):
                         'CONFIG_LTO_CLANG_THIN=y',
                         'CONFIG_SHADOW_CALL_STACK=y',
                     ],
-                )
-            )
+                ),
+            ]
+
         else:
             jobs.append(
                 TestJob(arch=KERNEL_ARCH, configs=['defconfig', 'CONFIG_SHADOW_CALL_STACK=y'])

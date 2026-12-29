@@ -6,7 +6,7 @@ from ..core.env import EnvInfo
 from ..core.job import TestJob
 from ..core.matrix import ArchMatrix
 from ..core.source import LinuxSourceTree
-from ..core.version import LinuxVersion, QemuVersion
+from ..core.version import QemuVersion
 
 KERNEL_ARCH = 's390'
 CLANG_TARGET = 's390x-linux-gnu'
@@ -16,9 +16,6 @@ QEMU_ARCH = 's390x'
 # QEMU needs to contain at least https://gitlab.com/qemu-project/qemu/-/commit/c23908305b3ce7a547b0981eae549f36f756b950
 # which comes from this series: https://lore.kernel.org/all/20210108132049.8501-1-david@redhat.com/
 MIN_QEMU_VER = QemuVersion(6, 0, 0)
-
-# https://git.kernel.org/torvalds/l/8218827b73c6e41029438a2d3cc573286beee914
-MIN_IAS_LNX_VER = LinuxVersion(5, 19, 0)
 
 
 class S390Matrix(ArchMatrix):
@@ -93,22 +90,11 @@ class S390Matrix(ArchMatrix):
         if not have_objdump_t_j_wa:
             make_vars['OBJDUMP'] = f"{CROSS_COMPILE}objdump"
 
-        if self.lst.version < MIN_IAS_LNX_VER:
-            make_vars['CROSS_COMPILE'] = CROSS_COMPILE
-            make_vars['LLVM_IAS'] = '0'
-
         if make_vars:
             binutils = self.env_info.binutils[QEMU_ARCH]
             if binutils.location == Path():
                 for job in jobs:
                     job.skip_build_reason = 'missing binutils'
-            elif (
-                'LD' in make_vars
-                and binutils.version >= (2, 39, 50)
-                and '80ddf5ce1c9291cb175d52ed1227134ad48c47ee' not in self.lst.commits
-            ):
-                for job in jobs:
-                    job.skip_build_reason = 'linker error with CONFIG_RELOCATABLE=n (https://github.com/ClangBuiltLinux/linux/issues/1747)'
             else:
                 for job in jobs:
                     job.make_vars |= make_vars

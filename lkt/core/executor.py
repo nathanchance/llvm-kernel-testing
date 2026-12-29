@@ -46,15 +46,6 @@ def initial_distro_prep(lst: LinuxSourceTree, config: Path) -> list[str]:
     if lst.is_config_set(config, 'DEBUG_INFO_BTF') and not shutil.which('pahole'):
         configs.append('CONFIG_DEBUG_INFO_BTF=n')
 
-    if (
-        # bpf: Drop libbpf, libelf, libz dependency from bpf preload.
-        # v5.16-11580-ge96f2d64c812 (Tue Feb 1 23:56:18 2022 +0100)
-        # https://git.kernel.org/linus/e96f2d64c812d9c20adea38a9b5e08feaa21fcf5
-        'e96f2d64c812d9c20adea38a9b5e08feaa21fcf5' not in lst.commits
-        and lst.is_config_set(config, 'BPF_PRELOAD')
-    ):
-        configs.append('CONFIG_BPF_PRELOAD=n')
-
     return configs
 
 
@@ -124,20 +115,6 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
             '_MIPI1BSYS',
             '_MIPI2ASYS',
             '_MIPI2BSYS',
-        ),
-        # clk: mediatek: support COMMON_CLK_MT6779 module build
-        # v5.15-rc1-27-gf09b9460a5e4 (Tue Sep 14 18:20:21 2021 -0700)
-        # https://git.kernel.org/linus/f09b9460a5e448dac8fb4f645828c0668144f9e6
-        'MT6779': (
-            '',
-            '_AUDSYS',
-            '_CAMSYS',
-            '_IMGSYS',
-            '_IPESYS',
-            '_MFGCFG',
-            '_MMSYS',
-            '_VDECSYS',
-            '_VENCSYS',
         ),
         # clk: mediatek: Allow building most MT6797 clock drivers as modules
         # v6.3-rc1-52-g6f0d2e07f2db (Mon Mar 13 11:50:17 2023 -0700)
@@ -213,10 +190,6 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
         # v6.11-rc1-14-gdb9cc5e67778 (Fri Aug 16 10:26:58 2024 +0100)
         # https://git.kernel.org/linus/db9cc5e677783a8a9157804f4a61bb81d83049ac
         ('ARM_SCMI_TRANSPORT_OPTEE', 'drivers/firmware/arm_scmi/transports/Kconfig'),
-        # irqchip/irq-bcm7120-l2: Switch to IRQCHIP_PLATFORM_DRIVER
-        # v5.15-rc4-13-g3ac268d5ed22 (Wed Oct 20 20:06:34 2021 +0100)
-        # https://git.kernel.org/linus/3ac268d5ed2233d4a2db541d8fd744ccc13f46b0
-        ('BCM7120_L2_IRQ', 'drivers/irqchip/Kconfig'),
         # can: fix build dependency
         # v6.18-3954-g6abd4577bccc (Wed Dec 10 09:19:34 2025 +0100)
         # https://git.kernel.org/linus/6abd4577bccc66f83edfdb24dc484723ae99cbe8
@@ -262,10 +235,6 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
         # v6.12-rc2-592-gdadd28d4142f (Fri Oct 18 09:25:51 2024 +0200)
         # https://git.kernel.org/linus/dadd28d4142f9ad39eefb7b45ee7518bd4d2459c
         ('DRM_CLIENT_SELECTION', 'drivers/gpu/drm/Kconfig'),
-        # drm: Move GEM memory managers into modules
-        # v5.15-rc1-380-g4b2b5e142ff4 (Fri Oct 22 16:20:23 2021 +0200)
-        # https://git.kernel.org/linus/4b2b5e142ff499a2bef2b8db0272bbda1088a3fe
-        *[(f"DRM_GEM_{val}_HELPER", 'drivers/gpu/drm/Kconfig') for val in ('CMA', 'SHMEM')],
         # drm/panel: move to a new module
         # v7.3-rc4-1487-g667746d16329 (Mon Sep 28 09:04:48 2026 +0200)
         # https://git.kernel.org/linus/667746d16329d2292bc4d36aad703ddd0279526b
@@ -319,10 +288,6 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
         # v6.13-rc1-49-g8977b561216c (Mon Jan 6 08:41:06 2025 -0500)
         # https://git.kernel.org/linus/8977b561216c7e693d61c6442657e33f134bfeb5
         ('INFINIBAND_HNS_HIP08', 'drivers/infiniband/hw/hns/Kconfig'),
-        # kprobes: convert tests to kunit
-        # v5.15-rc3-62-ge44e81c5b90f (Thu Oct 21 14:19:01 2021 -0400)
-        # https://git.kernel.org/linus/e44e81c5b90f698025eadceb7eef8661eda117d5
-        ('KPROBES_SANITY_TEST', 'lib/Kconfig.debug'),
         # mfd: palmas: Add support of module build for Ti palmas chip
         # v6.1-rc1-86-gd4b15e447c35 (Wed Dec 7 13:28:08 2022 +0000)
         # https://git.kernel.org/linus/d4b15e447c352ae74b18261bdaf0023fa9a7d1bd
@@ -366,10 +331,6 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
                 'DRA7XX_HOST',
             )
         ],
-        # PCI: mvebu: Add support for compiling driver as module
-        # v5.16-rc1-22-g0746ae1be121 (Thu Jan 6 13:37:47 2022 +0000)
-        # https://git.kernel.org/linus/0746ae1be12177ebda0666eefa82583cbaeeefd6
-        ('PCI_MVEBU', 'drivers/pci/controller/Kconfig'),
         # pinctrl: mediatek: enable module build support for all SoC drivers
         # v7.2-rc1-51-g5f30668104fe (Mon Jul 27 11:11:13 2026 +0200)
         # https://git.kernel.org/linus/5f30668104fe7ed2959ffeb67459a0288022b50e
@@ -382,34 +343,14 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
         # v6.6-rc1-8-g91a69d38cf97 (Fri Oct 13 10:07:17 2023 +0200)
         # https://git.kernel.org/linus/91a69d38cf97b195fef1a10ea53cf429aa134497
         ('PWM_CRC', 'drivers/pwm/Kconfig'),
-        # media: make RADIO_ADAPTERS tristate
-        # v5.18-rc3-170-g215d49a41709 (Fri May 13 11:02:19 2022 +0200)
-        # https://git.kernel.org/linus/215d49a41709610b9e82a49b27269cfaff1ef0b6
-        ('RADIO_ADAPTERS', 'drivers/media/radio/Kconfig'),
         # serial: sc16is7xx: split into core and I2C/SPI parts (core)
         # v6.9-rc3-58-gd49216438139 (Thu Apr 11 14:08:08 2024 +0200)
         # https://git.kernel.org/linus/d49216438139bca0454e69b6c4ab8a01af2b72ed
         *[(f"SERIAL_SC16IS7XX_{val}", 'drivers/tty/serial/Kconfig') for val in ('I2C', 'SPI')],
-        # ASoC: SOF: Convert the generic probe support to SOF client
-        # v5.17-rc1-108-g3dc0d7091778 (Thu Feb 10 15:19:12 2022 +0000)
-        # https://git.kernel.org/linus/3dc0d709177828a22dfc9d0072e3ac937ef90d06
-        ('SND_SOC_SOF_DEBUG_PROBES', 'sound/soc/sof/Kconfig'),
         # ASoC: amd: acp: Fix linker error with SDCA quirks
         # v7.2-rc2-3-gdbbb5bc5176e (Mon Jul 6 14:41:50 2026 +0100)
         # https://git.kernel.org/linus/dbbb5bc5176e36b13aa22e2174ab4779c5ae1dca
         ('SND_SOC_ACPI_AMD_SDCA_QUIRKS', 'sound/soc/amd/acp/Kconfig'),
-        # ASoC: SOF: Kconfig: Make SND_SOC_SOF_HDA_PROBES tristate
-        # v5.18-rc1-175-ge18610eaa66a (Tue Apr 19 16:30:31 2022 +0100)
-        # https://git.kernel.org/linus/e18610eaa66a1849aaa00ca43d605fb1a6fed800
-        ('SND_SOC_SOF_HDA_PROBES', 'sound/soc/sof/intel/Kconfig'),
-        # clk: sunxi-ng: Allow the CCU core to be built as a module
-        # v5.16-rc1-4-g91389c390521 (Tue Nov 23 10:29:05 2021 +0100)
-        # https://git.kernel.org/linus/91389c390521a02ecfb91270f5b9d7fae4312ae5
-        ('SUNXI_CCU', 'drivers/clk/sunxi-ng/Kconfig'),
-        # clk: sunxi-ng: Allow drivers to be built as modules
-        # v5.16-rc1-2-gc8c525b06f53 (Mon Nov 22 10:02:21 2021 +0100)
-        # https://git.kernel.org/linus/c8c525b06f532923d21d99811a7b80bf18ffd2be
-        ('SUN8I_DE2_CCU', 'drivers/clk/sunxi-ng/Kconfig'),
         # net: ethernet: ti: Remove TI_CPTS_MOD workaround
         # dmaengine: ti: convert PSIL to be buildable as module
         # v6.1-rc1-9-gd15aae73a9f6 (Wed Oct 19 18:58:05 2022 +0530)
@@ -436,10 +377,6 @@ def distro_adjustments(lst: LinuxSourceTree, config: Path) -> list[str]:
                 'R',
             )
         ],
-        # unicode: clean up the Kconfig symbol confusion
-        # v5.16-10497-g5298d4bfe80f (Thu Jan 20 19:57:24 2022 -0500)
-        # https://git.kernel.org/linus/5298d4bfe80f6ae6ae2777bcd1357b0022d98573
-        ('UNICODE', 'fs/unicode/Kconfig'),
         # vfio: Fold vfio_virqfd.ko into vfio.ko
         # v6.1-rc4-20-ge2d55709398e (Mon Dec 5 12:04:32 2022 -0700)
         # https://git.kernel.org/linus/e2d55709398e62cf53e5c7df3758ae52cc62d63a

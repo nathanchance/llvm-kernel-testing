@@ -21,16 +21,12 @@ class MipsMatrix(ArchMatrix):
     def _generate_jobs(self) -> list[TestJob]:
         jobs: list[TestJob] = []
 
-        extra_configs: list[str] = []
-        if 'c47c7ab9b53635860c6b48736efdd22822d726d7' not in self.lst.commits:
-            extra_configs.append('CONFIG_BLK_DEV_INITRD=y')
-
         if 'def' in self.targets:
             jobs.append(
                 TestJob(
                     arch=KERNEL_ARCH,
                     bootable=True,
-                    configs=['malta_defconfig', 'CONFIG_CPU_BIG_ENDIAN=y', *extra_configs],
+                    configs=['malta_defconfig', 'CONFIG_CPU_BIG_ENDIAN=y'],
                     make_targets=['vmlinux'] if self.only_boot_testing else [],
                 )
             )
@@ -65,13 +61,9 @@ class MipsELMatrix(ArchMatrix):
     def _generate_jobs(self) -> list[TestJob]:
         jobs: list[TestJob] = []
 
-        extra_configs: list[str] = []
-        if 'c47c7ab9b53635860c6b48736efdd22822d726d7' not in self.lst.commits:
-            extra_configs.append('CONFIG_BLK_DEV_INITRD=y')
-
         if 'def' in self.targets:
             jobs += [
-                TestJob(arch=KERNEL_ARCH, configs=['malta_defconfig', *extra_configs]),
+                TestJob(arch=KERNEL_ARCH, configs=['malta_defconfig']),
                 TestJob(
                     arch=KERNEL_ARCH,
                     configs=[
@@ -79,7 +71,6 @@ class MipsELMatrix(ArchMatrix):
                         'CONFIG_RELOCATABLE=y',
                         'CONFIG_RELOCATION_TABLE_SIZE=0x00200000',
                         'CONFIG_RANDOMIZE_BASE=y',
-                        *extra_configs,
                     ],
                 ),
             ]
